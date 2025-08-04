@@ -6,15 +6,28 @@ import (
 	"os"
 	"time"
 )
+type Sleeper interface {
+	Sleep()
+}
+type SpySleeper struct {
+	Calls int
+}
+type DefaultSleeper struct{}
+func(d *DefaultSleeper)Sleep(){
+	time.Sleep(1*time.Second)
+}
+func (s *SpySleeper)Sleep(){
+	s.Calls++
+}
 
-func Countdown(w io.Writer) {
+func Countdown(out io.Writer,sleeper Sleeper) {
 	for i:=3;i>=1;i--{
-		fmt.Fprintf(w,"%d\n",i)
-		time.Sleep(time.Second*1)
+		fmt.Fprintf(out,"%d\n",i)
+		sleeper.Sleep()
 	}
-	fmt.Fprintf(w,"Go!")
+	fmt.Fprintf(out,"Go!")
 }
 func main() {
-
-	Countdown(os.Stdout)
+   sleeper := &DefaultSleeper{}
+	Countdown(os.Stdout,sleeper)
 }
